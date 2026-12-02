@@ -14,7 +14,7 @@ function useToast() {
     return () => clearTimeout(t);
   }, [msg]);
   const node = msg ? (
-    <div role="status" className="animate-rise fixed inset-x-0 bottom-24 z-[60] mx-auto w-fit max-w-[90vw] rounded-full border border-line-strong bg-surface-3/95 px-4 py-2.5 text-sm shadow-2xl backdrop-blur md:bottom-8">
+    <div role="status" className="animate-rise fixed inset-x-0 bottom-24 z-[60] mx-auto w-fit max-w-[90vw] rounded-sm bg-text px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-black lg:bottom-8">
       {msg}
     </div>
   ) : null;
@@ -43,13 +43,13 @@ export function EventFavoriteButton({ slug, kind, compact, className }: { slug: 
         }}
         className={cn(
           compact
-            ? "inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 backdrop-blur-md transition hover:scale-105 active:scale-95"
+            ? "inline-flex h-10 w-10 items-center justify-center rounded-sm bg-black/75 text-white transition-colors hover:bg-black"
             : buttonClass(active ? "secondary" : "outline", "md"),
-          active && compact && "border-accent/50 bg-accent/25",
+          active && compact && "bg-accent text-black hover:bg-accent",
           className,
         )}
       >
-        <Icon className={cn("h-4 w-4 transition", active && "fill-accent text-accent")} />
+        <Icon className={cn("h-4 w-4 transition", active && (compact ? "fill-black" : "fill-accent text-accent"))} />
         {!compact && <span>{label}</span>}
       </button>
       {toast.node}

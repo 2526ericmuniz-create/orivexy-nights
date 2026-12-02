@@ -15,12 +15,11 @@ const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStree
 function pin(L: typeof import("leaflet"), hue: number, label?: string | number, active?: boolean) {
   return L.divIcon({
     className: "",
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
-    html: `<div style="width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;
-      background:radial-gradient(circle at 30% 30%, hsl(${hue} 95% 65%), hsl(${hue} 85% 40%));
-      box-shadow:0 0 0 ${active ? 6 : 4}px hsl(${hue} 90% 60% / ${active ? 0.45 : 0.22}), 0 10px 24px rgb(0 0 0 / .5);
-      color:white;font:700 12px/1 system-ui;border:2px solid rgb(255 255 255 / .85)">${label ?? ""}</div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    html: `<div data-hue="${hue}" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+      background:${active ? "#f2efe8" : "#d9ff3d"};color:#0b0b0b;font:500 12px/1 ui-monospace,monospace;
+      border:2px solid #0b0b0b;box-shadow:0 4px 14px rgb(0 0 0 / .6)">${label ?? ""}</div>`,
   });
 }
 
@@ -79,7 +78,7 @@ export function ClubsMap({ clubs }: { clubs: MapClub[] }) {
         const m = L.marker([c.lat, c.lng], { icon: pin(L, c.hue, c.upcoming || ""), title: c.name, riseOnHover: true }).addTo(map);
         const next = c.next_event
           ? `<a href="${BASE}/eventos/${c.next_event.slug}/" style="display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgb(255 255 255 / .06);color:#f5f4f8;text-decoration:none">
-              <span style="display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#ff3d81;font-weight:700">${escapeHtml(c.next_event.when)}</span>
+              <span style="display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#d9ff3d;font-weight:700">${escapeHtml(c.next_event.when)}</span>
               <span style="font-weight:600;font-size:13px">${escapeHtml(c.next_event.title)}</span></a>`
           : `<p style="margin:8px 0 0;color:#9b99a8;font-size:12px">Sin eventos próximos</p>`;
         m.bindPopup(
@@ -115,7 +114,7 @@ export function ClubsMap({ clubs }: { clubs: MapClub[] }) {
         const L = libRef.current;
         if (!L || !mapRef.current) return;
         const ll: [number, number] = [pos.coords.latitude, pos.coords.longitude];
-        L.circleMarker(ll, { radius: 8, color: "#fff", weight: 2, fillColor: "#8b5cf6", fillOpacity: 1 }).addTo(mapRef.current);
+        L.circleMarker(ll, { radius: 8, color: "#fff", weight: 2, fillColor: "#f2efe8", fillOpacity: 1 }).addTo(mapRef.current);
         mapRef.current.flyTo(ll, 14);
         setGeoMsg("Tu ubicación solo se usa en tu dispositivo y no se guarda ni se comparte.");
       },
@@ -131,7 +130,7 @@ export function ClubsMap({ clubs }: { clubs: MapClub[] }) {
         <button
           type="button"
           onClick={locate}
-          className="absolute bottom-4 right-4 z-[500] inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface-2/90 px-4 py-2.5 text-sm font-medium backdrop-blur-md hover:bg-surface-3"
+          className="absolute bottom-4 right-4 z-[500] inline-flex items-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-black hover:bg-[#e6ff7a]"
         >
           <Crosshair className="h-4 w-4" /> Cerca de mí
         </button>
@@ -144,15 +143,15 @@ export function ClubsMap({ clubs }: { clubs: MapClub[] }) {
               type="button"
               onClick={() => focus(c)}
               className={cn(
-                "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition",
-                active === c.id ? "border-accent/50 bg-accent-soft" : "border-line bg-surface hover:border-line-strong",
+                "flex w-full items-center gap-3 border-b p-3 text-left transition-colors",
+                active === c.id ? "border-accent bg-surface-2" : "border-line hover:bg-surface",
               )}
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${c.hue} 80% 50% / .2)` }}>
-                <MapPin className="h-5 w-5" style={{ color: `hsl(${c.hue} 90% 65%)` }} />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-surface-3">
+                <MapPin className="h-5 w-5 text-accent" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">{c.name}</span>
+                <span className="block truncate font-display text-xl">{c.name}</span>
                 <span className="block truncate text-xs text-muted">
                   {c.district} · {c.upcoming} {c.upcoming === 1 ? "evento" : "eventos"} · +{c.min_age}
                 </span>

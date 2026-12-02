@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Flame, MapPin, Radio } from "lucide-react";
-import { Cover, ClubLogo } from "./cover";
+import { Cover } from "./cover";
 import { AgeBadge, DemoBadge } from "./ui";
 import { EventFavoriteButton } from "./interactive";
-import { cn, fmtEventDate, fmtTime } from "@/lib/utils";
+import { cn, fmtDate, fmtEventDate, fmtTime } from "@/lib/utils";
 import type { Club, EventItem } from "@/lib/data";
 
 /** "En curso", "Empieza en 2 h 15 min" o null si falta más de 12 h. */
@@ -16,63 +15,104 @@ export function liveLabel(e: EventItem, now: Date): { text: string; live: boolea
   if (diff <= 0 || diff > 12 * 3600_000) return null;
   const h = Math.floor(diff / 3600_000);
   const m = Math.floor((diff % 3600_000) / 60_000);
-  return { text: `Empieza en ${h ? `${h} h ` : ""}${m} min`, live: false };
+  return { text: `En ${h ? `${h} h ` : ""}${m} min`, live: false };
 }
 
-export function EventCard({ e, size = "md", now }: { e: EventItem; size?: "md" | "lg"; priority?: boolean; now?: Date }) {
-  const hot = e.interest >= 70;
+/** Tarjeta de evento: foto arriba, texto debajo sobre fondo plano. */
+export function EventCard({ e, now, size = "md" }: { e: EventItem; now?: Date; size?: "md" | "lg"; priority?: boolean }) {
   const live = now ? liveLabel(e, now) : null;
   return (
-    <div className="group relative overflow-hidden rounded-3xl border border-line bg-surface transition duration-500 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_30px_60px_-30px_rgb(255_61_129/0.35)]">
-      <Link href={`/eventos/${e.slug}/`} className="block" aria-label={`${e.title}, ${e.clubData.name}, ${fmtEventDate(e.starts_at)} a las ${fmtTime(e.starts_at)}`}>
-        <Cover hue={e.hue} seed={e.slug} pattern={e.category} className={size === "lg" ? "aspect-[4/5] sm:aspect-[16/10]" : "aspect-[4/3]"}>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-          <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5 pr-14">
+    <article className="group relative">
+      <Link href={`/eventos/${e.slug}/`} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+        <Cover photo={e.photo} hue={e.hue} alt="" className={cn("rounded-sm", size === "lg" ? "aspect-[4/5]" : "aspect-[3/2]")}>
+          <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5 pr-14">
             <AgeBadge age={e.min_age} />
             <DemoBadge />
-            {live ? (
-              <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold", live.live ? "bg-ok text-black" : "bg-white text-black")}>
-                <Radio className="h-3 w-3" /> {live.text}
+            {live && (
+              <span className={cn("rounded-sm px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider", live.live ? "bg-accent text-black" : "bg-white text-black")}>
+                {live.text}
               </span>
-            ) : hot ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent/90 px-2 py-0.5 text-[11px] font-bold text-white">
-                <Flame className="h-3 w-3" /> Popular
-              </span>
-            ) : null}
+            )}
           </div>
-          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
-              {fmtEventDate(e.starts_at)} · {fmtTime(e.starts_at)}
-            </p>
-            <h3 className={cn("mt-1.5 font-display font-semibold leading-tight tracking-tight text-white", size === "lg" ? "text-2xl sm:text-3xl" : "text-lg")}>{e.title}</h3>
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/75">
-              <MapPin className="h-3.5 w-3.5" /> {e.clubData.name} · {e.clubData.district}
-            </p>
-          </div>
-          <span className="pointer-events-none absolute bottom-4 right-4 hidden rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[11px] font-medium text-white/85 backdrop-blur-md sm:inline">
-            {e.categoryData.name}
-          </span>
         </Cover>
+        <div className="mt-3">
+          <p className="font-mono text-[11.5px] uppercase tracking-wider text-accent">
+            {fmtEventDate(e.starts_at)} · {fmtTime(e.starts_at)}
+          </p>
+          <h3 className={cn("mt-1 font-display transition-colors group-hover:text-accent", size === "lg" ? "text-4xl" : "text-[26px]")}>{e.title}</h3>
+          <p className="mt-1.5 text-sm text-muted">
+            {e.clubData.name} — {e.clubData.district} · {e.categoryData.name}
+          </p>
+        </div>
       </Link>
-      <div className="absolute right-3 top-3">
+      <div className="absolute right-2.5 top-2.5">
         <EventFavoriteButton slug={e.slug} kind="saved" compact />
       </div>
+    </article>
+  );
+}
+
+/** Fila de agenda (estilo listado): hora · foto · título y local · estilo · edad · guardar. */
+export function AgendaRow({ e, now }: { e: EventItem; now?: Date }) {
+  const live = now ? liveLabel(e, now) : null;
+  return (
+    <li className="group relative grid grid-cols-[56px_76px_1fr_auto] items-center gap-3 border-b border-line py-3 sm:grid-cols-[64px_120px_1fr_140px_48px_auto] sm:gap-5">
+      <span className="font-mono text-sm tabular-nums text-muted">{fmtTime(e.starts_at)}</span>
+      <Link href={`/eventos/${e.slug}/`} tabIndex={-1} aria-hidden>
+        <Cover photo={e.photo} hue={e.hue} className="aspect-[3/2] w-full rounded-sm" />
+      </Link>
+      <div className="min-w-0">
+        <Link href={`/eventos/${e.slug}/`} className="block truncate font-display text-xl transition-colors after:absolute after:inset-0 group-hover:text-accent sm:text-2xl">
+          {e.title}
+        </Link>
+        <p className="truncate text-sm text-muted">
+          {e.clubData.name} — {e.clubData.district}
+          {live && <span className="ml-2 font-mono text-[11px] uppercase text-accent">{live.text}</span>}
+        </p>
+      </div>
+      <span className="hidden font-mono text-xs uppercase tracking-wider text-muted sm:block">{e.categoryData.name}</span>
+      <span className="hidden sm:block"><AgeBadge age={e.min_age} /></span>
+      <span className="relative z-10"><EventFavoriteButton slug={e.slug} kind="saved" compact /></span>
+    </li>
+  );
+}
+
+/** Agenda agrupada por día. */
+export function Agenda({ events, now }: { events: EventItem[]; now?: Date }) {
+  const groups: { key: string; label: string; items: EventItem[] }[] = [];
+  for (const e of events) {
+    const key = fmtDate(new Date(e.starts_at.getTime() - 6 * 3600_000), { year: "numeric", month: "2-digit", day: "2-digit" });
+    let g = groups.find((x) => x.key === key);
+    if (!g) {
+      g = { key, label: fmtDate(e.starts_at, { weekday: "long", day: "numeric", month: "long" }), items: [] };
+      groups.push(g);
+    }
+    g.items.push(e);
+  }
+  return (
+    <div className="space-y-10">
+      {groups.map((g) => (
+        <section key={g.key} aria-label={g.label}>
+          <h3 className="flex items-baseline justify-between border-b-2 border-text pb-2">
+            <span className="font-display text-2xl first-letter:uppercase sm:text-3xl">{g.label}</span>
+            <span className="font-mono text-xs uppercase tracking-wider text-muted">{g.items.length} {g.items.length === 1 ? "evento" : "eventos"}</span>
+          </h3>
+          <ul>{g.items.map((e) => <AgendaRow key={e.slug} e={e} now={now} />)}</ul>
+        </section>
+      ))}
     </div>
   );
 }
 
 export function EventRow({ e, right }: { e: EventItem; right?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-3 transition hover:border-line-strong">
-      <Link href={`/eventos/${e.slug}/`} className="flex min-w-0 flex-1 items-center gap-4">
-        <Cover hue={e.hue} seed={e.slug} pattern={e.category} className="h-16 w-16 shrink-0 rounded-xl sm:h-20 sm:w-20" />
+    <div className="flex items-center gap-4 border-b border-line py-3">
+      <Link href={`/eventos/${e.slug}/`} className="group flex min-w-0 flex-1 items-center gap-4">
+        <Cover photo={e.photo} hue={e.hue} className="aspect-[3/2] w-24 shrink-0 rounded-sm" />
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">
-            {fmtEventDate(e.starts_at)} · {fmtTime(e.starts_at)}
-          </p>
-          <p className="truncate font-semibold">{e.title}</p>
-          <p className="truncate text-sm text-muted">{e.clubData.name} · {e.clubData.district}</p>
-          <div className="mt-1 flex gap-1.5"><AgeBadge age={e.min_age} /><DemoBadge /></div>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-accent">{fmtEventDate(e.starts_at)} · {fmtTime(e.starts_at)}</p>
+          <p className="truncate font-display text-xl group-hover:text-accent">{e.title}</p>
+          <p className="truncate text-sm text-muted">{e.clubData.name} — {e.clubData.district}</p>
         </div>
       </Link>
       {right}
@@ -82,39 +122,36 @@ export function EventRow({ e, right }: { e: EventItem; right?: React.ReactNode }
 
 export function ClubCard({ c, upcoming }: { c: Club; upcoming?: number }) {
   return (
-    <Link href={`/discotecas/${c.slug}/`} className="group block overflow-hidden rounded-3xl border border-line bg-surface transition duration-500 hover:-translate-y-1 hover:border-line-strong">
-      <Cover hue={c.hue} seed={c.slug} pattern={c.categories[0]} className="aspect-[16/9]">
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" />
-        <div className="absolute left-3 top-3 flex gap-1.5"><AgeBadge age={c.min_age} /><DemoBadge /></div>
+    <Link href={`/discotecas/${c.slug}/`} className="group block">
+      <Cover photo={c.photo} hue={c.hue} className="aspect-[4/3] rounded-sm">
+        <div className="absolute left-2.5 top-2.5 flex gap-1.5"><AgeBadge age={c.min_age} /><DemoBadge /></div>
       </Cover>
-      <div className="-mt-8 flex items-end gap-3 px-4 pb-4">
-        <ClubLogo name={c.name} hue={c.hue} size={52} className="relative shadow-xl" />
-        <div className="min-w-0 pb-0.5">
-          <p className="truncate font-display font-semibold">{c.name}</p>
-          <p className="truncate text-xs text-muted">
-            {c.district}
-            {upcoming !== undefined ? ` · ${upcoming} ${upcoming === 1 ? "evento" : "eventos"}` : ""} · ★ {c.rating.toFixed(1)}
-          </p>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-display text-2xl group-hover:text-accent">{c.name}</p>
+          <p className="truncate text-sm text-muted">{c.area} — {c.district}</p>
         </div>
+        <p className="shrink-0 text-right font-mono text-[11px] uppercase leading-5 tracking-wider text-muted">
+          ★ {c.rating.toFixed(1)}
+          {upcoming !== undefined && <><br />{upcoming} ev.</>}
+        </p>
       </div>
     </Link>
   );
 }
 
 export function Rail({ children }: { children: React.ReactNode }) {
-  return <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">{children}</div>;
+  return <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">{children}</div>;
 }
 
 export function RailItem({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
-  return <div className={cn("shrink-0 snap-start", wide ? "w-[85%] sm:w-[440px]" : "w-[72%] sm:w-[300px]")}>{children}</div>;
+  return <div className={cn("shrink-0 snap-start", wide ? "w-[85%] sm:w-[440px]" : "w-[78%] sm:w-[320px]")}>{children}</div>;
 }
 
 export function CardSkeleton({ n = 3 }: { n?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: n }).map((_, i) => (
-        <div key={i} className="aspect-[4/3] animate-pulse rounded-3xl bg-surface-2" />
-      ))}
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: n }).map((_, i) => <div key={i} className="aspect-[3/2] animate-pulse bg-surface-2" />)}
     </div>
   );
 }

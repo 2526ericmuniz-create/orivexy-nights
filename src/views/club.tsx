@@ -1,97 +1,75 @@
 "use client";
 
-import { AtSign, Globe, Info, Mail, MapPin, Star } from "lucide-react";
+import Link from "next/link";
 import { allEvents, getClub } from "@/lib/data";
 import { useNow } from "@/lib/store";
-import { Cover, ClubLogo } from "@/components/cover";
-import { AgeBadge, Avatar, DemoBadge, EmptyState, SectionHeader } from "@/components/ui";
+import { Cover } from "@/components/cover";
+import { AgeBadge, DemoBadge, EmptyState } from "@/components/ui";
 import { ClubFavoriteButton, ShareButton } from "@/components/interactive";
-import { CardSkeleton, EventCard } from "@/components/event-card";
+import { Agenda } from "@/components/event-card";
 import { MiniMap } from "@/components/map-loader";
 
 export function ClubView({ slug }: { slug: string }) {
   const c = getClub(slug)!;
   const now = useNow();
-  const events = now ? allEvents(now).filter((e) => e.club === slug) : null;
+  const events = allEvents(now).filter((e) => e.club === slug);
 
   return (
-    <div>
-      <Cover hue={c.hue} seed={c.slug} pattern={c.categories[0]} alt={c.name} priority className="h-[38vh] min-h-[260px] w-full">
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/20 to-transparent" />
-      </Cover>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="-mt-16 flex flex-wrap items-end gap-5">
-          <ClubLogo name={c.name} hue={c.hue} size={112} className="relative rounded-[1.75rem] border-4 border-bg shadow-2xl" />
-          <div className="min-w-0 flex-1 pb-1">
-            <div className="flex flex-wrap items-center gap-2"><AgeBadge age={c.min_age} className="text-xs" /><DemoBadge /></div>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">{c.name}</h1>
-            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-muted">
-              <MapPin className="h-4 w-4" /> {c.area} · {c.district}
-              <span className="ml-2 inline-flex items-center gap-1 text-text"><Star className="h-4 w-4 fill-warn text-warn" /> {c.rating.toFixed(1)}</span>
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 pb-1">
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12">
+      <nav className="mb-6 font-mono text-[11px] uppercase tracking-wider text-muted">
+        <Link href="/#discotecas" className="hover:text-text">Discotecas</Link> / {c.name}
+      </nav>
+
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
+        <div className="order-2 lg:order-1">
+          <div className="flex gap-1.5"><AgeBadge age={c.min_age} /><DemoBadge /></div>
+          <h1 className="mt-3 font-display text-7xl sm:text-8xl">{c.name}</h1>
+          <p className="mt-2 font-mono text-[12px] uppercase tracking-wider text-muted">{c.area} — {c.district} · ★ {c.rating.toFixed(1)} · {events.length} eventos</p>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-text/85">{c.description}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
             <ClubFavoriteButton slug={c.slug} />
             <ShareButton title={c.name} />
           </div>
-        </div>
-
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
-          <div className="space-y-12">
-            <section>
-              <SectionHeader title="Próximos eventos" subtitle={events ? `${events.length} ${events.length === 1 ? "evento" : "eventos"}` : undefined} />
-              {!events ? (
-                <CardSkeleton n={2} />
-              ) : events.length ? (
-                <div className="grid gap-4 sm:grid-cols-2">{events.map((e) => <EventCard key={e.slug} e={e} />)}</div>
-              ) : (
-                <EmptyState title="Sin eventos próximos" text="Guarda la discoteca en favoritos para no perderte nada." />
-              )}
-            </section>
-
-            <section>
-              <h2 className="mb-3 font-display text-lg font-semibold">Sobre {c.name}</h2>
-              <p className="leading-relaxed text-text/85">{c.description}</p>
-            </section>
-
-            <section>
-              <SectionHeader title="Opiniones" subtitle="Opiniones de demostración" />
-              <ul className="space-y-3">
-                {c.reviews.map((r) => (
-                  <li key={r.name} className="rounded-2xl border border-line bg-surface p-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={r.name} size={34} />
-                      <p className="flex-1 text-sm font-semibold">{r.name}</p>
-                      <span className="flex">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-warn text-warn" : "text-faint"}`} />
-                        ))}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-text/85">{r.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-            <div className="overflow-hidden rounded-3xl border border-line bg-surface">
-              <MiniMap lat={c.lat} lng={c.lng} label={c.name} />
-              <div className="space-y-3 p-5 text-sm">
-                <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> {c.address}</p>
-                <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-2 text-muted hover:text-text"><Globe className="h-4 w-4" /> Web oficial (demo)</a>
-                <p className="flex items-center gap-2 text-muted"><AtSign className="h-4 w-4" /> @{c.instagram} (demo)</p>
-                <a href={`mailto:${c.email}`} className="flex items-center gap-2 text-muted hover:text-text"><Mail className="h-4 w-4" /> {c.email}</a>
+          <dl className="mt-8 border-t border-line text-sm">
+            {[
+              ["Dirección", c.address],
+              ["Edad", `+${c.min_age} años`],
+              ["Acceso", c.access],
+              ["Web", <a key="w" href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4 hover:text-accent">example.com (demo)</a>],
+              ["Contacto", <a key="m" href={`mailto:${c.email}`} className="underline underline-offset-4 hover:text-accent">{c.email}</a>],
+            ].map(([k, v]) => (
+              <div key={k as string} className="grid grid-cols-[110px_1fr] gap-4 border-b border-line py-3">
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">{k}</dt>
+                <dd className="leading-relaxed">{v}</dd>
               </div>
-            </div>
-            <div className="rounded-3xl border border-line bg-surface p-5">
-              <h2 className="mb-2 flex items-center gap-2 font-semibold"><Info className="h-4 w-4 text-accent" /> Acceso y edad</h2>
-              <p className="text-sm leading-relaxed text-muted">Edad mínima: <strong className="text-text">{c.min_age} años</strong>. {c.access}</p>
-            </div>
-          </aside>
+            ))}
+          </dl>
+        </div>
+        <div className="order-1 lg:order-2">
+          <Cover photo={c.photo} hue={c.hue} priority alt="Foto ilustrativa de ambiente" className="aspect-[4/3] rounded-sm" />
+          <p className="mt-2 font-mono text-[10.5px] uppercase tracking-wider text-faint">Foto ilustrativa (CC0) · no es este local</p>
+          <div className="mt-6 overflow-hidden rounded-sm border border-line"><MiniMap lat={c.lat} lng={c.lng} label={c.name} /></div>
         </div>
       </div>
+
+      <section className="mt-20">
+        <h2 className="mb-6 border-t-2 border-text pt-3 font-display text-5xl">Próximas fechas</h2>
+        {events.length ? <Agenda events={events} now={now} /> : <EmptyState title="Sin fechas próximas" />}
+      </section>
+
+      <section className="mt-20">
+        <h2 className="mb-2 border-t-2 border-text pt-3 font-display text-5xl">Opiniones</h2>
+        <p className="mb-6 font-mono text-[11px] uppercase tracking-wider text-muted">Opiniones de demostración</p>
+        <ul className="grid gap-x-10 sm:grid-cols-3">
+          {c.reviews.map((r) => (
+            <li key={r.name} className="border-t border-line py-5">
+              <p className="font-mono text-sm text-accent">{"★".repeat(r.rating)}<span className="text-faint">{"★".repeat(5 - r.rating)}</span></p>
+              <p className="mt-2 leading-relaxed">“{r.text}”</p>
+              <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-muted">{r.name}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

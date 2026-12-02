@@ -5,17 +5,17 @@
  */
 import { madridDate, madridYmd, slugify } from "./utils";
 
-export interface Category { slug: string; name: string; hue: number }
+export interface Category { slug: string; name: string; hue: number; photo: string }
 
 export const CATEGORIES: Category[] = [
-  { slug: "techno", name: "Techno", hue: 270 },
-  { slug: "house", name: "House", hue: 200 },
-  { slug: "reggaeton", name: "Reggaetón", hue: 20 },
-  { slug: "hip-hop", name: "Hip Hop", hue: 45 },
-  { slug: "indie", name: "Indie & Pop", hue: 150 },
-  { slug: "comercial", name: "Comercial", hue: 330 },
-  { slug: "electronica", name: "Electrónica", hue: 185 },
-  { slug: "latino", name: "Latino", hue: 0 },
+  { slug: "techno", name: "Techno", hue: 270, photo: "p04.jpg" },
+  { slug: "house", name: "House", hue: 200, photo: "p15.jpg" },
+  { slug: "reggaeton", name: "Reggaetón", hue: 20, photo: "p02.jpg" },
+  { slug: "hip-hop", name: "Hip Hop", hue: 45, photo: "p06.jpg" },
+  { slug: "indie", name: "Indie & Pop", hue: 150, photo: "p16.jpg" },
+  { slug: "comercial", name: "Comercial", hue: 330, photo: "p13.jpg" },
+  { slug: "electronica", name: "Electrónica", hue: 185, photo: "p09.jpg" },
+  { slug: "latino", name: "Latino", hue: 0, photo: "p03.jpg" },
 ];
 
 export interface Club {
@@ -36,7 +36,11 @@ export interface Club {
   email: string;
   rating: number;
   reviews: { name: string; rating: number; text: string }[];
+  /** Foto ilustrativa (CC0), no es el local. */
+  photo: string;
 }
+
+const CLUB_PHOTOS = ["p19.jpg", "p15.jpg", "p02.jpg", "p05.jpg", "p16.jpg", "p13.jpg", "p06.jpg", "p14.jpg"];
 
 const RAW_CLUBS = [
   { name: "Nébula", district: "Sant Martí", area: "Poblenou", lat: 41.4008, lng: 2.1975, hue: 275, min: 18, cats: ["techno", "electronica"], vibe: "naves industriales, sistema de sonido envolvente y sesiones largas" },
@@ -82,6 +86,7 @@ export const CLUBS: Club[] = RAW_CLUBS.map((c, i) => {
     instagram: slugify(name).replace(/-/g, ""),
     email: `contacto-${slugify(name)}@example.com`,
     rating: 3.8 + ((i * 7) % 12) / 10,
+    photo: CLUB_PHOTOS[i % CLUB_PHOTOS.length],
     reviews: [0, 1, 2].map((k) => ({
       name: `${NAMES[(i + k) % NAMES.length]} (demo)`,
       rating: 3 + ((i + k) % 3),
@@ -130,7 +135,32 @@ export interface EventTemplate {
   lineup: string[];
   description: string;
   video?: string;
+  /** Foto ilustrativa (CC0), no corresponde al local ni al evento. */
+  photo: string;
   ticket: TicketInfo;
+}
+
+const WEEKDAY_TITLES: Record<number, string> = { 0: "Domingo:", 1: "Lunes:", 2: "Martes:", 3: "Miércoles:" };
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export const photoUrl = (file: string) => `${BASE}/photos/${file}`;
+
+/** Fotos libres (CC0) agrupadas por ambiente. Créditos en public/photos/credits.json. */
+const PHOTO_POOLS: Record<string, string[]> = {
+  techno: ["p04", "p05", "p19", "p21", "p12"],
+  electronica: ["p09", "p11", "p13", "p21", "p05"],
+  house: ["p07", "p15", "p12", "p18", "p14"],
+  reggaeton: ["p02", "p01", "p03", "p18"],
+  latino: ["p03", "p02", "p18", "p01"],
+  "hip-hop": ["p06", "p10", "p20", "p16"],
+  indie: ["p16", "p10", "p20", "p14"],
+  comercial: ["p13", "p14", "p01", "p20", "p16"],
+};
+function pickPhoto(cat: string, k: number) {
+  const pool = PHOTO_POOLS[cat] ?? PHOTO_POOLS.house;
+  // Reparto variado: casi siempre una foto del estilo y, a veces, una del conjunto general
+  const all = Object.values(PHOTO_POOLS).flat();
+  return `${(k * 7 + 3) % 11 < 7 ? pool[(k * 3) % pool.length] : all[(k * 5) % all.length]}.jpg`;
 }
 
 function buildTemplates(): EventTemplate[] {
@@ -138,13 +168,17 @@ function buildTemplates(): EventTemplate[] {
   const nights = [4, 5, 6]; // jue, vie, sáb
   let k = 0;
   CLUBS.forEach((club, ci) => {
+    // Cada discoteca abre además una noche entre semana (lun, mar, mié o dom)
+    const weekNight = [1, 2, 3, 0][ci % 4];
     for (let week = 0; week < 4; week++) {
-      const days = club.min_age < 18 ? [5, 6, 0] : nights.filter((_, j) => (ci + j + week) % 3 !== 0);
+      const base = club.min_age < 18 ? [5, 6, 0] : nights.filter((_, j) => (ci + j + week) % 3 !== 0);
+      const days = [...new Set([...base, weekNight])];
       for (const weekday of days) {
         const isLight = club.min_age < 18 && weekday === 0;
+        const midweek = !isLight && [0, 1, 2, 3].includes(weekday);
         const cat = isLight ? "indie" : club.categories[(week + weekday) % club.categories.length];
         const pool = TITLES[cat];
-        const title = isLight ? "Sesión Light +16" : pool[(ci + week + weekday) % pool.length];
+        const title = isLight ? "Sesión Light +16" : midweek ? `${WEEKDAY_TITLES[weekday]} ${pool[(ci + week) % pool.length]}` : pool[(ci + week + weekday) % pool.length];
         const slug = `${slugify(title)}-${club.slug}-${weekday}-${week}`;
         const verified = k % 4 === 0;
         out.push({
@@ -154,9 +188,10 @@ function buildTemplates(): EventTemplate[] {
           category: cat,
           weekday,
           week,
-          hour: isLight ? 18 : weekday === 4 ? 23 : 23,
-          minute: 30,
-          durationH: isLight ? 4 : 6,
+          hour: isLight ? 18 : midweek ? 23 : 23,
+          minute: midweek ? 0 : 30,
+          durationH: isLight || midweek ? 4 : 6,
+          photo: pickPhoto(cat, k),
           min_age: isLight ? 16 : 18,
           hue: (club.hue + k * 23) % 360,
           featured: k % 6 === 0,
