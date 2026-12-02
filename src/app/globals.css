@@ -11,7 +11,7 @@
   --line-strong: rgb(255 255 255 / 0.14);
   --text: #f5f4f8;
   --muted: #9b99a8;
-  --faint: #6a6877;
+  --faint: #85838f;
   --accent: #ff3d81;
   --accent-soft: rgb(255 61 129 / 0.14);
   --violet: #8b5cf6;
@@ -44,6 +44,8 @@
 
 html {
   background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -119,6 +121,7 @@ body {
   }
 }
 
+@layer components {
 /* Formularios */
 .field {
   width: 100%;
@@ -152,6 +155,8 @@ select.field {
   color: var(--muted);
   margin-bottom: 0.4rem;
   letter-spacing: 0.01em;
+}
+
 }
 
 /* Leaflet en oscuro */

@@ -1,13 +1,7 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ClubsView } from "@/views/clubs";
+import { SectionRedirect } from "@/components/redirect";
 
-export const metadata: Metadata = { title: "Discotecas en Barcelona", description: "Todas las discotecas de Barcelona en ORIVEXY NIGHTS." };
+export const metadata = { robots: { index: false } };
 
 export default function Page() {
-  return (
-    <Suspense>
-      <ClubsView />
-    </Suspense>
-  );
+  return <SectionRedirect id="discotecas" />;
 }

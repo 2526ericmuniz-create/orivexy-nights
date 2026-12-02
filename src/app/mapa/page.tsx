@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { MapView } from "@/views/map";
+import { SectionRedirect } from "@/components/redirect";
 
-export const metadata: Metadata = { title: "Mapa", description: "Discotecas y eventos de Barcelona en el mapa." };
+export const metadata = { robots: { index: false } };
 
 export default function Page() {
-  return <MapView />;
+  return <SectionRedirect id="mapa" />;
 }

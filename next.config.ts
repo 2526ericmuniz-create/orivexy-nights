@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   basePath,
   trailingSlash: true,
   images: { unoptimized: true },
+  env: { NEXT_PUBLIC_BUILD_TIME: String(Date.now()) },
   poweredByHeader: false,
   turbopack: {
     rules: {

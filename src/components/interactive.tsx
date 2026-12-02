@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bookmark, Heart, Share2 } from "lucide-react";
+import { Bookmark, CalendarPlus, Heart, Share2 } from "lucide-react";
 import { toggleIn, useLocalData } from "@/lib/store";
 import { buttonClass } from "./ui";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function EventFavoriteButton({ slug, kind, compact, className }: { slug: 
         }}
         className={cn(
           compact
-            ? "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/45 backdrop-blur-md transition hover:scale-105 active:scale-95"
+            ? "inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 backdrop-blur-md transition hover:scale-105 active:scale-95"
             : buttonClass(active ? "secondary" : "outline", "md"),
           active && compact && "border-accent/50 bg-accent/25",
           className,
@@ -71,6 +71,40 @@ export function ClubFavoriteButton({ slug }: { slug: string }) {
       >
         <Heart className={cn("h-4 w-4", active && "fill-accent text-accent")} />
         {active ? "En favoritos" : "Favorita"}
+      </button>
+      {toast.node}
+    </>
+  );
+}
+
+/** Descarga un archivo .ics para añadir el evento al calendario (Google, Apple, Outlook). */
+export function CalendarButton({ title, start, end, location, description, slug }: { title: string; start: Date; end: Date; location: string; description: string; slug: string }) {
+  const toast = useToast();
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const esc = (s: string) => s.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n");
+  return (
+    <>
+      <button
+        type="button"
+        className={buttonClass("outline", "md")}
+        onClick={() => {
+          const ics = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ORIVEXY NIGHTS//ES", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+            `UID:${slug}-${stamp(start)}@orivexy-nights`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+            `SUMMARY:${esc(title)}`, `LOCATION:${esc(location)}`, `DESCRIPTION:${esc(`${description}\n${location}\n${window.location.href}`)}`,
+            "END:VEVENT", "END:VCALENDAR",
+          ].join("\r\n");
+          const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${slug}.ics`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast.show("Evento descargado para tu calendario");
+        }}
+      >
+        <CalendarPlus className="h-4 w-4" />
+        Calendario
       </button>
       {toast.node}
     </>

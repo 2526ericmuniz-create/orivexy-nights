@@ -7,7 +7,7 @@ import { allEvents, getTemplate, materialize, type TicketInfo } from "@/lib/data
 import { addHistory, useNow } from "@/lib/store";
 import { Cover, ClubLogo } from "@/components/cover";
 import { AgeBadge, Badge, ButtonLink, DemoBadge, SectionHeader } from "@/components/ui";
-import { EventFavoriteButton, ShareButton } from "@/components/interactive";
+import { CalendarButton, EventFavoriteButton, ShareButton } from "@/components/interactive";
 import { EventCard } from "@/components/event-card";
 import { MiniMap } from "@/components/map-loader";
 import { fmtLongDate, fmtTime } from "@/lib/utils";
@@ -23,7 +23,7 @@ export function EventView({ slug }: { slug: string }) {
   const t = getTemplate(slug)!;
   const now = useNow();
   useEffect(() => addHistory(slug), [slug]);
-  const e = materialize(t, now ?? new Date(0));
+  const e = materialize(t, now);
   const club = e.clubData;
   const more = now ? allEvents(now).filter((x) => x.club === club.slug && x.slug !== slug).slice(0, 3) : [];
   const [avail, tone] = AVAILABILITY[t.ticket.availability];
@@ -31,7 +31,7 @@ export function EventView({ slug }: { slug: string }) {
   return (
     <article>
       <div className="relative">
-        <Cover hue={t.hue} seed={t.slug} alt={t.title} priority className="h-[52vh] min-h-[340px] w-full sm:h-[60vh]">
+        <Cover hue={t.hue} seed={t.slug} pattern={t.category} alt={t.title} priority className="h-[52vh] min-h-[340px] w-full sm:h-[60vh]">
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
         </Cover>
         <div className="absolute inset-x-0 bottom-0">
@@ -56,6 +56,7 @@ export function EventView({ slug }: { slug: string }) {
           <div className="flex flex-wrap gap-2">
             <EventFavoriteButton slug={slug} kind="favorite" />
             <EventFavoriteButton slug={slug} kind="saved" />
+            <CalendarButton title={`${t.title} · ${club.name}`} start={e.starts_at} end={e.ends_at} location={club.address} description={t.description} slug={slug} />
             <ShareButton title={t.title} text={`${t.title} en ${club.name}`} />
           </div>
 
@@ -114,7 +115,7 @@ export function EventView({ slug }: { slug: string }) {
             <MiniMap lat={club.lat} lng={club.lng} label={club.name} />
             <div className="p-4">
               <p className="flex items-start gap-2 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> {club.address}</p>
-              <Link href={`/mapa/`} className="mt-2 inline-block text-sm text-muted hover:text-text hover:underline">Ver en el mapa →</Link>
+              <Link href="/#mapa" className="mt-2 inline-block text-sm text-muted hover:text-text hover:underline">Ver en el mapa →</Link>
             </div>
           </div>
         </aside>

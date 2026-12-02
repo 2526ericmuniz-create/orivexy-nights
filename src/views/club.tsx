@@ -16,7 +16,7 @@ export function ClubView({ slug }: { slug: string }) {
 
   return (
     <div>
-      <Cover hue={c.hue} seed={c.slug} alt={c.name} priority className="h-[38vh] min-h-[260px] w-full">
+      <Cover hue={c.hue} seed={c.slug} pattern={c.categories[0]} alt={c.name} priority className="h-[38vh] min-h-[260px] w-full">
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/20 to-transparent" />
       </Cover>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">

@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { FavoritesView } from "@/views/favorites";
+import { SectionRedirect } from "@/components/redirect";
 
-export const metadata: Metadata = { title: "Favoritos", robots: { index: false } };
+export const metadata = { robots: { index: false } };
 
 export default function Page() {
-  return <FavoritesView />;
+  return <SectionRedirect id="favoritos" />;
 }

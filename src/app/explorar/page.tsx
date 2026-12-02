@@ -1,17 +1,7 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ExploreView } from "@/views/explore";
-import { CardSkeleton } from "@/components/event-card";
+import { SectionRedirect } from "@/components/redirect";
 
-export const metadata: Metadata = {
-  title: "Explorar eventos",
-  description: "Busca eventos y discotecas en Barcelona por fecha, zona, discoteca y estilo musical.",
-};
+export const metadata = { robots: { index: false } };
 
 export default function Page() {
-  return (
-    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6"><CardSkeleton n={6} /></div>}>
-      <ExploreView />
-    </Suspense>
-  );
+  return <SectionRedirect id="explorar" />;
 }

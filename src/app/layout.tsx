@@ -36,7 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <p className="text-xs text-faint">Discotecas y eventos en Barcelona. © 2026 ORIVEXY.</p>
               </div>
               <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Pie de página">
-                <Link href="/discotecas/" className="hover:text-text">Discotecas</Link>
+                <Link href="/#explorar" className="hover:text-text">Explorar</Link>
+                <Link href="/#discotecas" className="hover:text-text">Discotecas</Link>
+                <Link href="/#faq" className="hover:text-text">Preguntas frecuentes</Link>
                 <Link href="/legal/" className="hover:text-text">Privacidad y aviso legal</Link>
               </nav>
             </div>

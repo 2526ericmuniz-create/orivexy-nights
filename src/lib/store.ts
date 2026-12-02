@@ -79,9 +79,12 @@ export function clearLocal() {
   write(EMPTY);
 }
 
-/** Fecha actual solo tras montar en el navegador (evita desajustes con el HTML estático). */
-export function useNow(): Date | null {
-  const [now, setNow] = useState<Date | null>(null);
+/** Momento de la compilación: el HTML estático se genera con esta fecha y luego se actualiza en el navegador. */
+export const BUILD_TIME = new Date(Number(process.env.NEXT_PUBLIC_BUILD_TIME ?? 0) || Date.UTC(2026, 11, 2));
+
+/** Fecha actual: la de compilación en el primer render (coincide con el HTML) y la real tras montar. */
+export function useNow(): Date {
+  const [now, setNow] = useState<Date>(BUILD_TIME);
   useEffect(() => {
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 60_000);
