@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EVENT_TEMPLATES, getClub, getTemplate } from "@/lib/data";
-import { EventView } from "@/views/event";
+import { catalog } from "@/data";
+import { ageLabel } from "@/domain/age";
+import { EventView } from "@/features/event/event-view";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return EVENT_TEMPLATES.map((t) => ({ slug: t.slug }));
+  return catalog.eventSlugs().map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getTemplate((await params).slug);
-  if (!t) return { title: "Evento" };
-  const club = getClub(t.club)!;
-  return { title: `${t.title} · ${club.name}`, description: `${t.title} en ${club.name} (${club.district}). +${t.min_age}.` };
+  const s = catalog.eventSummary((await params).slug);
+  if (!s) return { title: "Evento" };
+  return { title: `${s.title} · ${s.clubName}`, description: `${s.title} en ${s.clubName} (${s.district}). ${ageLabel(s.min_age)}.` };
 }
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-  if (!getTemplate(slug)) notFound();
+  if (!catalog.eventSummary(slug)) notFound();
   return <EventView slug={slug} />;
 }

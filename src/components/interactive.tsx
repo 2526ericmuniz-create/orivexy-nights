@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bookmark, CalendarPlus, Heart, Share2 } from "lucide-react";
-import { toggleIn, useLocalData } from "@/lib/store";
+import { toggleIn, useUserData } from "@/user";
 import { buttonClass } from "./ui";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ function useToast() {
     return () => clearTimeout(t);
   }, [msg]);
   const node = msg ? (
-    <div role="status" className="animate-rise fixed inset-x-0 bottom-24 z-[60] mx-auto w-fit max-w-[90vw] rounded-sm bg-text px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-black lg:bottom-8">
+    <div role="status" className="animate-rise fixed inset-x-0 bottom-24 z-[60] mx-auto w-fit max-w-[90vw] rounded-full bg-text px-5 py-2.5 text-sm font-medium text-white shadow-lg lg:bottom-8">
       {msg}
     </div>
   ) : null;
@@ -23,7 +23,7 @@ function useToast() {
 
 /** Favorito / guardar un evento (se guarda solo en este navegador). */
 export function EventFavoriteButton({ slug, kind, compact, className }: { slug: string; kind: "favorite" | "saved"; compact?: boolean; className?: string }) {
-  const data = useLocalData();
+  const data = useUserData();
   const list = kind === "favorite" ? "favEvents" : "savedEvents";
   const active = data[list].includes(slug);
   const toast = useToast();
@@ -43,13 +43,13 @@ export function EventFavoriteButton({ slug, kind, compact, className }: { slug: 
         }}
         className={cn(
           compact
-            ? "inline-flex h-10 w-10 items-center justify-center rounded-sm bg-black/75 text-white transition-colors hover:bg-black"
+            ? "inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-text shadow-sm backdrop-blur transition-colors hover:bg-white hover:text-accent"
             : buttonClass(active ? "secondary" : "outline", "md"),
-          active && compact && "bg-accent text-black hover:bg-accent",
+          active && compact && "bg-accent text-on-accent hover:bg-accent-hover hover:text-on-accent",
           className,
         )}
       >
-        <Icon className={cn("h-4 w-4 transition", active && (compact ? "fill-black" : "fill-accent text-accent"))} />
+        <Icon className={cn("h-4 w-4 transition", active && (compact ? "fill-white" : "fill-accent text-accent"))} />
         {!compact && <span>{label}</span>}
       </button>
       {toast.node}
@@ -58,7 +58,7 @@ export function EventFavoriteButton({ slug, kind, compact, className }: { slug: 
 }
 
 export function ClubFavoriteButton({ slug }: { slug: string }) {
-  const data = useLocalData();
+  const data = useUserData();
   const active = data.favClubs.includes(slug);
   const toast = useToast();
   return (

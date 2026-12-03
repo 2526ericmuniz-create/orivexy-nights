@@ -19,13 +19,18 @@ Las fechas de los eventos de demostración se calculan en el navegador a partir 
 
 Next.js 16 (App Router, `output: "export"`), React 19, TypeScript, Tailwind CSS 4, Leaflet, lucide-react.
 
+La arquitectura está explicada en [docs/adr/0001-arquitectura-escalable.md](docs/adr/0001-arquitectura-escalable.md).
+
 ```
 src/
-  app/          rutas (inicio, explorar, mapa, favoritos, discotecas/[slug], eventos/[slug], legal)
-  views/        vistas cliente de cada página
-  components/   UI reutilizable (tarjetas, portadas, mapa, navegación, botones)
-  lib/data.ts   datos de demostración (discotecas, categorías, plantillas de eventos)
-  lib/store.ts  favoritos e historial en localStorage
+  app/          rutas: inicio, agenda, mapa, discotecas, mis-planes, discotecas/[slug], eventos/[slug], legal
+  config/       nombre de la web, base path y rutas (routes.agenda(), routes.event(slug)…)
+  domain/       tipos y reglas del negocio: edad (+16/+18), noches de 06:00 a 06:00, búsqueda
+  data/         repository.ts (interfaz), demo/ (datos ficticios), hooks.ts (lo que usan las vistas)
+  user/         favoritos, guardados e historial (hoy en localStorage)
+  features/     una carpeta por sección: home, agenda, map, clubs, plans, event, club, top, styles…
+  components/   piezas de interfaz reutilizables (botones, tarjetas, mapa, navegación, logo)
+  lib/utils.ts  fechas en hora de Barcelona y utilidades
 scripts/
   flatten-segments.mjs  arreglo post-build para hosting estático
   serve.mjs             servidor estático local para probar out/

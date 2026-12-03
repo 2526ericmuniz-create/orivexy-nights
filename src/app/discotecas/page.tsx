@@ -1,7 +1,8 @@
-import { SectionRedirect } from "@/components/redirect";
+import type { Metadata } from "next";
+import { ClubsPage } from "@/features/clubs/clubs-page";
 
-export const metadata = { robots: { index: false } };
+export const metadata: Metadata = { title: "Discotecas", description: "Discotecas de Barcelona: ambiente, edad de acceso y próximas fechas." };
 
 export default function Page() {
-  return <SectionRedirect id="discotecas" />;
+  return <ClubsPage />;
 }

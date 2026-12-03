@@ -13,17 +13,17 @@ const BLOCKS: [string, string, React.ReactNode][] = [
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-10 sm:px-6">
-      <h1 className="font-display text-6xl sm:text-7xl">Legal</h1>
-      <div className="mt-10 border-t-2 border-text">
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-10 sm:px-6 sm:pt-12">
+      <h1 className="font-display text-5xl sm:text-6xl">Legal</h1>
+      <div className="mt-10 border-t border-line-strong">
         {BLOCKS.map(([id, t, body]) => (
           <section key={id} id={id} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[200px_1fr] sm:gap-8">
-            <h2 className="font-mono text-[12px] uppercase tracking-wider text-accent">{t}</h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-accent">{t}</h2>
             <p className="leading-relaxed text-text/85">{body}</p>
           </section>
         ))}
         <section id="fotos" className="grid gap-2 py-6 sm:grid-cols-[200px_1fr] sm:gap-8">
-          <h2 className="font-mono text-[12px] uppercase tracking-wider text-accent">Créditos de fotos</h2>
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-accent">Créditos de fotos</h2>
           <div>
             <p className="leading-relaxed text-text/85">
               Las fotos son ilustrativas: no muestran los locales ni los eventos de esta web. Son imágenes con licencia CC0 (dominio público) de StockSnap, encontradas con Openverse.
